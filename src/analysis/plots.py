@@ -19,7 +19,9 @@ def level_shares(data: pd.DataFrame, by: str) -> pd.DataFrame:
     :returns: Таблицу с индексом (region_group, значение), долями классов 0, 1, 2 в
         процентах и числом строк n.
     """
-    shares = pd.crosstab([data.region_group, data[by]], data[TARGET], normalize="index")
+    # После explode индекс может повторяться, а crosstab выравнивает колонки по нему.
+    rows = data[["region_group", by, TARGET]].reset_index(drop=True)
+    shares = pd.crosstab([rows.region_group, rows[by]], rows[TARGET], normalize="index")
     table = shares.reindex(columns=[0, 1, 2], fill_value=0) * 100
     table["n"] = data.groupby(["region_group", by]).size()
 
